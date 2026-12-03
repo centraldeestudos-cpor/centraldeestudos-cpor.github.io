@@ -187,32 +187,12 @@ function renderHome() {
     lista.forEach((m) => box.querySelector(".subjects").appendChild(cardMateria(m, tipo)));
     host.appendChild(box); return box;
   };
-  G.premonicao.forEach((m) => {
-    const box = document.createElement("section"); box.className = "secao";
-    const links = (m.resumo || []).flatMap((s) => s.links || []).filter((l) => /^https:\/\//.test(l.url));
-    const p = P(m.id), fm = (p.forms || {}), nq = (m.formularios && m.formularios[0] ? m.formularios[0].ids.length : 10);
-    box.innerHTML = `<div class="spread secao-h"><h2>Premonição</h2><span class="muted">provável prova</span></div>
-      <div class="card premo"><span class="tag">${esc(m.nome)}</span><h3>A provável prova, com correção comentada</h3>
-      <p class="intro">${nq} questões na ordem e com as letras da folha. Na correção aparece o slide do instrutor com a regra. Depois, faça o Treino focado com as questões parecidas.</p>
-      <div class="row"><button class="btn primary" id="premo-aqui-${esc(m.id)}">Fazer a prova aqui</button>${links.map((l) => `<a class="btn primary" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Fazer no Google Forms ↗</a>`).join("")}</div>
-      <div class="row"><button class="btn small" id="premo-ver-${esc(m.id)}">Treino focado, simulados e resumo</button></div></div>`;
-    host.appendChild(box);
-    box.querySelector("#premo-aqui-" + m.id).addEventListener("click", () => { VIEW = { mid: m.id, tab: "prova", form: 0 }; go("m-" + m.id); });
-    box.querySelector("#premo-ver-" + m.id).addEventListener("click", () => go("m-" + m.id));
-  });
+  { const box = document.createElement("section"); box.className = "secao";
+    box.innerHTML = `<div class="spread secao-h"><h2>Premonição</h2></div><div class="card premo"><p class="intro" style="margin:0">Nada por aqui no momento.</p></div>`;
+    host.appendChild(box); }
   secao("Início do curso", "oração e aula inaugural", G.inicio, "inicio");
   secao("Matérias", `${G.materia.length} ${G.materia.length === 1 ? "disciplina" : "disciplinas"}`, G.materia, "materia");
   secao("Provas previstas", "1 prova por disciplina", G.prevista, "prevista");
-  const fin = secao("Prova final", "treino da prova de cada disciplina", G.final, "final");
-  const forms = G.final.map((m) => ({ m, links: (m.resumo || []).flatMap((s) => s.links || []).filter((l) => /^https:\/\//.test(l.url)) })).filter((x) => x.links.length);
-  if (fin && forms.length) {
-    const f = document.createElement("div"); f.className = "card forms-box";
-    f.innerHTML = `<span class="tag">Prova no Google Forms</span><h3>Faça a prova como na prova real</h3><p class="intro">A prova real costuma ser aplicada no Google Forms. Escolha a disciplina: o formulário abre em outra aba, pede a sua identificação e mostra a nota e a correção ao enviar.</p>
-      ${forms.map((x) => `<div class="forms-disc"><b>${esc(discNome(x.m))}</b><div class="row">${x.links.map((l) => `<a class="btn primary" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.t)} ↗</a>`).join("")}</div>${(x.m.formularios || []).length ? `<div class="row">${x.m.formularios.map((fm, i) => `<button class="btn" data-fmhome="${esc(x.m.id)}" data-fmi="${i}">Fazer aqui: ${esc(fm.nome)}</button>`).join("")}</div>` : ""}</div>`).join("")}
-      <p class="muted small" style="margin:0">↗ abre o Google Forms. "Fazer aqui" abre a mesma prova dentro da Central, com figuras e correção na hora.</p>`;
-    f.querySelectorAll("[data-fmhome]").forEach((b) => b.addEventListener("click", () => { VIEW = { mid: b.dataset.fmhome, tab: "prova", form: +b.dataset.fmi }; go("m-" + b.dataset.fmhome); }));
-    fin.appendChild(f);
-  }
 }
 
 /* Seções da tela inicial: início (oração e aula inaugural), matérias, provas previstas e provas finais. */
@@ -261,6 +241,7 @@ function cardMateria(m, tipo) {
 
 /* ================= Modo formulário (como no Google Forms) ================= */
 function formsDe(m) {
+  return []; /* modo formulário retirado (03/12/2026) */
   if (m.formularios) return m.formularios.map((f) => ({ ...f, qs: f.ids.map((id) => m.questoes.find((q) => q.id === id)).filter(Boolean) }));
   if (!m.prova) return [];
   const qs = m.prova.temas.map((t) => shuffle(m.questoes.filter((q) => q.tema === t.n))[0]).filter(Boolean);
